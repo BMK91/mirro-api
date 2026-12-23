@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import { Role } from '@mirro/shared';
+import { commentController } from './comments.controller.js';
+import { requireAuth, requireBoardRole } from '../../middleware/auth.js';
+import { asyncHandler } from '../../middleware/errorHandler.js';
+const router = Router({ mergeParams: true });
+router.use(requireAuth);
+router.get('/unread-count', requireBoardRole(Role.VIEWER), asyncHandler(commentController.unreadCount));
+router.get('/', requireBoardRole(Role.VIEWER), asyncHandler(commentController.list));
+router.post('/', requireBoardRole(Role.COMMENTER), asyncHandler(commentController.create));
+router.patch('/:commentId/resolve', requireBoardRole(Role.COMMENTER), asyncHandler(commentController.resolve));
+export default router;

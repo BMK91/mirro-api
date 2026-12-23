@@ -1,0 +1,55 @@
+import type { CreateObjectInput, UpdateObjectInput } from '@mirro/shared';
+export declare const objectService: {
+    getObjects(boardId: string): Promise<{
+        type: "sticky" | "rect" | "diamond" | "ellipse" | "text" | "connector" | "frame";
+        text: string;
+        id: string;
+        x: number;
+        y: number;
+        w: number;
+        h: number;
+        fill?: string | undefined;
+        rotation?: number | undefined;
+        stroke?: string | undefined;
+        fromId?: string | undefined;
+        toId?: string | undefined;
+        zIndex?: number | undefined;
+        createdBy?: string | undefined;
+        updatedAt?: number | undefined;
+    }[]>;
+    createObject(boardId: string, input: CreateObjectInput, userId: string): Promise<{
+        type: "sticky" | "rect" | "diamond" | "ellipse" | "text" | "connector" | "frame";
+        text: string;
+        id: string;
+        x: number;
+        y: number;
+        w: number;
+        h: number;
+        fill?: string | undefined;
+        rotation?: number | undefined;
+        stroke?: string | undefined;
+        fromId?: string | undefined;
+        toId?: string | undefined;
+        zIndex?: number | undefined;
+        createdBy?: string | undefined;
+        updatedAt?: number | undefined;
+    }>;
+    updateObject(boardId: string, objectId: string, patch: UpdateObjectInput): Promise<{
+        type: "sticky" | "rect" | "diamond" | "ellipse" | "text" | "connector" | "frame";
+        text: string;
+        id: string;
+        x: number;
+        y: number;
+        w: number;
+        h: number;
+        fill?: string | undefined;
+        rotation?: number | undefined;
+        stroke?: string | undefined;
+        fromId?: string | undefined;
+        toId?: string | undefined;
+        zIndex?: number | undefined;
+        createdBy?: string | undefined;
+        updatedAt?: number | undefined;
+    } | null>;
+    deleteObject(boardId: string, objectId: string): Promise<boolean>;
+};

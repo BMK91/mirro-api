@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import { Role } from '@mirro/shared';
+import { objectController } from './objects.controller.js';
+import { requireAuth, requireBoardRole } from '../../middleware/auth.js';
+import { asyncHandler } from '../../middleware/errorHandler.js';
+const router = Router({ mergeParams: true });
+router.use(requireAuth);
+router.get('/', requireBoardRole(Role.VIEWER), asyncHandler(objectController.list));
+router.post('/', requireBoardRole(Role.EDITOR), asyncHandler(objectController.create));
+router.patch('/:id', requireBoardRole(Role.EDITOR), asyncHandler(objectController.update));
+router.delete('/:id', requireBoardRole(Role.EDITOR), asyncHandler(objectController.remove));
+export default router;

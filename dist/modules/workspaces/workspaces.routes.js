@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { workspaceController } from './workspaces.controller.js';
+import { requireAuth } from '../../middleware/auth.js';
+import { asyncHandler } from '../../middleware/errorHandler.js';
+const router = Router();
+router.use(requireAuth);
+router.get('/', asyncHandler(workspaceController.list));
+router.post('/', asyncHandler(workspaceController.create));
+router.get('/:id/boards', asyncHandler(workspaceController.listBoards));
+router.post('/:id/boards', asyncHandler(workspaceController.createBoard));
+export default router;
