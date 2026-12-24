@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { authService } from './auth.service.js';
+import { HTTP_STATUS, HTTP_STATUS_TEXT } from '../../constants/httpStatus.js';
 import { clearAuthCookie, setAuthCookie } from '../../middleware/auth.js';
 import { parseBody } from '../../utils/validate.js';
 import { sendError, sendSuccess } from '../../utils/response.js';
@@ -43,13 +44,13 @@ export const authController = {
     },
     async me(req, res) {
         if (req.user.userId.startsWith('guest:')) {
-            sendError(res, 'Unauthorized', 401);
+            sendError(res, HTTP_STATUS_TEXT[HTTP_STATUS.UNAUTHORIZED], HTTP_STATUS.UNAUTHORIZED);
             return;
         }
         const user = await authService.getCurrentUser(req.user.userId);
         if (!user) {
             clearAuthCookie(res);
-            sendError(res, 'User not found', 404);
+            sendError(res, 'User not found', HTTP_STATUS.NOT_FOUND);
             return;
         }
         sendSuccess(res, { user });

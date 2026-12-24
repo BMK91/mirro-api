@@ -8,3 +8,13 @@ export const HTTP_STATUS = {
     CONFLICT: 409,
     INTERNAL_SERVER_ERROR: 500,
 };
+export const HTTP_STATUS_TEXT = {
+    [HTTP_STATUS.OK]: 'OK',
+    [HTTP_STATUS.CREATED]: 'Created',
+    [HTTP_STATUS.BAD_REQUEST]: 'Bad Request',
+    [HTTP_STATUS.UNAUTHORIZED]: 'Unauthorized',
+    [HTTP_STATUS.FORBIDDEN]: 'Forbidden',
+    [HTTP_STATUS.NOT_FOUND]: 'Not Found',
+    [HTTP_STATUS.CONFLICT]: 'Conflict',
+    [HTTP_STATUS.INTERNAL_SERVER_ERROR]: 'Internal Server Error',
+};

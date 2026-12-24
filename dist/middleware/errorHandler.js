@@ -1,4 +1,4 @@
-import { HTTP_STATUS } from '../constants/httpStatus.js';
+import { HTTP_STATUS, HTTP_STATUS_TEXT } from '../constants/httpStatus.js';
 import { sendError } from '../utils/response.js';
 export class AppError extends Error {
     status;
@@ -18,5 +18,5 @@ export function errorHandler(err, _req, res, _next) {
         return;
     }
     console.error('Unhandled error:', err);
-    sendError(res, 'Internal server error', HTTP_STATUS.INTERNAL_SERVER_ERROR);
+    sendError(res, HTTP_STATUS_TEXT[HTTP_STATUS.INTERNAL_SERVER_ERROR], HTTP_STATUS.INTERNAL_SERVER_ERROR);
 }

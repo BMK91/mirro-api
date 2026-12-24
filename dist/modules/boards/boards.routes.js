@@ -11,7 +11,7 @@ router.get('/:boardId', requireBoardRole(Role.VIEWER), asyncHandler(boardControl
 router.patch('/:boardId', requireBoardRole(Role.OWNER), asyncHandler(boardController.rename));
 router.delete('/:boardId', requireBoardRole(Role.OWNER), asyncHandler(boardController.remove));
 router.post('/:boardId/share', requireBoardRole(Role.OWNER), asyncHandler(boardController.share));
-router.get('/:boardId/members', requireBoardRole(Role.OWNER), asyncHandler(boardController.listMembers));
+router.get('/:boardId/members', requireBoardRole(Role.COMMENTER), asyncHandler(boardController.listMembers));
 router.post('/:boardId/invite', requireBoardRole(Role.OWNER), asyncHandler(boardController.invite));
 router.patch('/:boardId/members/:userId', requireBoardRole(Role.OWNER), asyncHandler(boardController.updateMemberRole));
 router.delete('/:boardId/members/:userId', requireBoardRole(Role.OWNER), asyncHandler(boardController.removeMember));

@@ -1,4 +1,5 @@
 import { commentRepository } from './comments.repository.js';
+import { notificationService } from '../notifications/notifications.service.js';
 import { emitCommentCreated } from '../../realtime/socketServer.js';
 export const commentService = {
     getUnreadCount(boardId, userId, sinceParam) {
@@ -29,6 +30,19 @@ export const commentService = {
             createdAt: comment.createdAt,
         };
         emitCommentCreated(input.boardId, payload);
+        try {
+            await notificationService.notifyCommentCreated({
+                boardId: input.boardId,
+                commentId: payload._id,
+                authorId: input.authorId,
+                authorName: input.authorName,
+                text: input.text,
+                mentions: input.mentions,
+            });
+        }
+        catch (err) {
+            console.error('Failed to send comment notifications:', err);
+        }
         return payload;
     },
     resolveComment(commentId, boardId) {

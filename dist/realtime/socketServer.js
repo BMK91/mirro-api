@@ -10,6 +10,9 @@ export function emitBoardUpdated(boardId, payload) {
 export function emitCommentCreated(boardId, comment) {
     activeIo?.to(boardId).emit('comment-created', { boardId, comment });
 }
+export function emitNotificationCreated(userId, notification) {
+    activeIo?.to(`user:${userId}`).emit('notification-created', notification);
+}
 export function setupSocketServer(io) {
     activeIo = io;
     // Broadcast Yjs updates from REST API or other sockets to all clients in the board room
@@ -32,19 +35,24 @@ export function setupSocketServer(io) {
                 socket.handshake.auth?.token;
             const shareToken = socket.handshake.auth?.shareToken;
             const boardId = socket.handshake.query?.boardId;
-            if ((!token && !shareToken) || !boardId) {
-                return next(new Error('Missing credentials or boardId'));
+            if (!token && !shareToken) {
+                return next(new Error('Missing credentials'));
             }
             if (token) {
                 const user = verifyToken(token);
-                const role = await resolveBoardRole(boardId, user.userId, shareToken);
-                if (!role)
-                    return next(new Error('Forbidden'));
                 socket.userId = user.userId;
                 socket.userName = user.name;
-                socket.boardId = boardId;
-                socket.role = role;
+                if (boardId) {
+                    const role = await resolveBoardRole(boardId, user.userId, shareToken);
+                    if (!role)
+                        return next(new Error('Forbidden'));
+                    socket.boardId = boardId;
+                    socket.role = role;
+                }
                 return next();
+            }
+            if (!boardId) {
+                return next(new Error('Missing boardId'));
             }
             const role = await resolveBoardRole(boardId, `guest:${shareToken}`, shareToken);
             if (!role)
@@ -60,8 +68,14 @@ export function setupSocketServer(io) {
         }
     });
     io.on('connection', async (socket) => {
+        if (socket.userId && !socket.userId.startsWith('guest:')) {
+            await socket.join(`user:${socket.userId}`);
+        }
         const boardId = socket.boardId;
         const role = socket.role;
+        if (!boardId || !role) {
+            return;
+        }
         await socket.join(boardId);
         const doc = await docManager.getDoc(boardId);
         // Send SyncStep1 to client

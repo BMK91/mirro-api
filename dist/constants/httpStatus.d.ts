@@ -9,3 +9,4 @@ export declare const HTTP_STATUS: {
     readonly INTERNAL_SERVER_ERROR: 500;
 };
 export type HttpStatus = (typeof HTTP_STATUS)[keyof typeof HTTP_STATUS];
+export declare const HTTP_STATUS_TEXT: Record<HttpStatus, string>;

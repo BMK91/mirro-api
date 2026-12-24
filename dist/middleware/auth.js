@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { hasRole } from '@mirro/shared';
 import { env } from '../config/env.js';
-import { HTTP_STATUS } from '../constants/httpStatus.js';
+import { HTTP_STATUS, HTTP_STATUS_TEXT } from '../constants/httpStatus.js';
 import { Board } from '../models/Board.js';
 import { ShareLink } from '../models/ShareLink.js';
 import { sendError } from '../utils/response.js';
@@ -83,7 +83,7 @@ export function requireAuth(req, res, next) {
         next();
         return;
     }
-    sendError(res, 'Unauthorized', HTTP_STATUS.UNAUTHORIZED);
+    sendError(res, HTTP_STATUS_TEXT[HTTP_STATUS.UNAUTHORIZED], HTTP_STATUS.UNAUTHORIZED);
 }
 export async function resolveBoardRole(boardId, userId, shareToken) {
     const board = await Board.findById(boardId).lean();
@@ -115,7 +115,7 @@ export function requireBoardRole(minRole) {
     return async (req, res, next) => {
         try {
             if (!req.user) {
-                sendError(res, 'Unauthorized', HTTP_STATUS.UNAUTHORIZED);
+                sendError(res, HTTP_STATUS_TEXT[HTTP_STATUS.UNAUTHORIZED], HTTP_STATUS.UNAUTHORIZED);
                 return;
             }
             const boardId = req.params.boardId;
@@ -127,7 +127,7 @@ export function requireBoardRole(minRole) {
                 req.headers['x-share-token'];
             const role = await resolveBoardRole(boardId, req.user.userId, shareToken);
             if (!role || !hasRole(role, minRole)) {
-                sendError(res, 'Forbidden', HTTP_STATUS.FORBIDDEN);
+                sendError(res, HTTP_STATUS_TEXT[HTTP_STATUS.FORBIDDEN], HTTP_STATUS.FORBIDDEN);
                 return;
             }
             req.boardRole = role;
