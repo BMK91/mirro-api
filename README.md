@@ -66,3 +66,53 @@ flowchart LR
    ```
 
 API endpoints are served under `/api/v1`. Health check: `GET /health`.
+
+## Evaluation API Reference (CRUD Example)
+
+Requires `ENABLE_EVAL_HOOKS=true` in your environment. All object operations go through the same Yjs CRDT (`DocManager`) as the live canvas.
+
+Replace `<BASE_URL>` with `http://localhost:4000` (or your deployed API URL), and substitute `<BOARD_ID>`, `<OBJECT_ID>`, and tokens from step 1.
+
+### 1. Create Eval Session (4 Users + Board)
+```bash
+curl -X POST <BASE_URL>/api/v1/eval/session
+```
+Response (`201 Created`):
+```json
+{
+  "board_id": "<BOARD_ID>",
+  "owner_token": "<OWNER_TOKEN>",
+  "editor_token": "<EDITOR_TOKEN>",
+  "commenter_token": "<COMMENTER_TOKEN>",
+  "viewer_token": "<VIEWER_TOKEN>"
+}
+```
+
+### 2. Create Object (`owner` / `editor`)
+```bash
+curl -X POST <BASE_URL>/api/v1/boards/<BOARD_ID>/objects \
+  -H "Authorization: Bearer <OWNER_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"type":"sticky","x":100,"y":120,"w":200,"h":120,"text":"Hello Mirro"}'
+```
+Supported `type` values: `sticky`, `rect`, `diamond`, `ellipse`, `text`, `connector`, `frame`.
+
+### 3. Read / List Objects (`owner` / `editor` / `commenter` / `viewer`)
+```bash
+curl <BASE_URL>/api/v1/boards/<BOARD_ID>/objects \
+  -H "Authorization: Bearer <VIEWER_TOKEN>"
+```
+
+### 4. Update Object (`owner` / `editor`)
+```bash
+curl -X PATCH <BASE_URL>/api/v1/boards/<BOARD_ID>/objects/<OBJECT_ID> \
+  -H "Authorization: Bearer <EDITOR_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Updated text","x":250}'
+```
+
+### 5. Delete Object (`owner` / `editor`)
+```bash
+curl -X DELETE <BASE_URL>/api/v1/boards/<BOARD_ID>/objects/<OBJECT_ID> \
+  -H "Authorization: Bearer <OWNER_TOKEN>"
+```
