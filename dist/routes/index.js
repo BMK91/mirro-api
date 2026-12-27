@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { env } from '../config/env.js';
 import authRoutes from '../modules/auth/auth.routes.js';
 import workspaceRoutes from '../modules/workspaces/workspaces.routes.js';
 import boardRoutes from '../modules/boards/boards.routes.js';
@@ -9,6 +10,14 @@ import evalRoutes from '../modules/eval/eval.routes.js';
 const router = Router();
 router.get('/health', (_req, res) => {
     res.json({ ok: true });
+});
+router.get('/wake', (_req, res) => {
+    const appUrl = env.CORS_ORIGIN.split(',')[0]?.trim();
+    if (appUrl && /^https?:\/\//.test(appUrl)) {
+        res.redirect(302, appUrl);
+        return;
+    }
+    res.json({ ok: true, status: 'awake', timestamp: Date.now() });
 });
 router.use('/auth', authRoutes);
 router.use('/workspaces', workspaceRoutes);
